@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classifica Zip Futurea</title>
+<meta name="claude:search" content="Classifica condivisa tra colleghi per il puzzle giornaliero Zip: ognuno inserisce il proprio tempo del giorno, anche incollando il testo condiviso dal gioco. La pagina calcola la classifica di giornata, quella settimanale, mensile e di sempre con punti, vittorie e record. Banda arancione con una griglia illustrata, pannello scuro dei risultati, stile leaderboard sportiva.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111417);--ink:light-dark(#121416,#f1f2f3);--mut:light-dark(#5a6067,#9ba2a9);--line:light-dark(#e3e5e8,#262b31);--card:light-dark(#f3f4f5,#191d21);--acc:#ff5a1f;--acc2:light-dark(#c43b0a,#ff8a5c);--panel:#14171a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,6vw,52px);font-weight:800}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+input{min-height:44px;border-radius:10px;padding:0 12px;width:100%}
+
+.band{background:var(--acc);color:#121416;padding:28px 0 40px}
+.band .wrap{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.band .wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}}
+.top{display:flex;align-items:center;gap:16px}
+.top svg{flex:none;width:76px;height:76px}
+.sub{margin:10px 0 22px;font-size:17px;max-width:34em}
+.daynav{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.daynav button{background:#121416;color:#fff;width:44px;padding:0;font-size:20px}
+.daynav input{width:auto;flex:1 1 160px;background:#fff;border:2px solid #121416;color:#121416;font-weight:600}
+.daynav .today{width:auto;padding:0 14px;font-size:15px}
+form{display:grid;gap:12px;background:rgba(255,255,255,.88);border-radius:16px;padding:18px;color:#121416}
+form label{font-weight:600;font-size:14px;display:grid;gap:4px}
+form input{background:#fff;border:2px solid #d6d9dc;color:#121416}
+form input:focus{border-color:#121416}
+.row2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+form .hint{font-size:13px;color:#4a5056;margin:0}
+.save{background:#121416;color:#fff}
+.msg{font-size:14px;min-height:1.4em;margin:0;font-weight:600}
+
+.panel{background:var(--panel);color:#f1f2f3;border-radius:20px;padding:22px clamp(16px,3vw,28px);min-height:100%}
+.panel header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel h2{font-size:clamp(24px,3.4vw,32px)}
+.panel .meta{color:#a9b0b7;font-size:14px}
+.res{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.res li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#1f2327;position:relative;overflow:hidden}
+.res li .bar{position:absolute;inset:0 auto 0 0;background:rgba(255,90,31,.18);z-index:0}
+.res li>*:not(.bar){position:relative;z-index:1}
+.pos{font-family:Archivo,sans-serif;font-weight:800;font-size:22px;text-align:center}
+.res li.first .pos{color:var(--acc)}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.gap{font-size:13px;color:#a9b0b7;display:block;font-weight:400}
+.tm{font-family:Archivo,sans-serif;font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+.acts{display:flex;gap:4px}
+.acts button{background:transparent;color:#a9b0b7;min-width:44px;padding:0 8px;font-size:14px}
+.acts button:hover{color:#fff;background:#2b3035}
+.empty{color:#a9b0b7;padding:18px 0;margin:0}
+.missing{margin:16px 0 0;font-size:14px;color:#a9b0b7}
+.missing b{color:#f1f2f3;font-weight:600}
+
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px}
+.seg button{background:transparent;color:var(--mut);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lead{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lead li{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(90px,38%);gap:12px;align-items:center;padding:12px 8px;border-bottom:1px solid var(--line)}
+.lead .pos{font-size:26px;color:var(--mut)}
+.lead li:nth-child(-n+3) .pos{color:var(--acc2)}
+.lead .nm{font-size:18px}
+.lead .st{font-size:14px;color:var(--mut);display:block;font-weight:400}
+.pts{display:flex;align-items:center;gap:10px}
+.pts i{display:block;height:14px;border-radius:7px;background:var(--acc);flex:none}
+.pts b{font-family:Archivo,sans-serif;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:14px;margin:18px 0 0;max-width:70ch}
+
+.hist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.hist button{background:var(--card);color:var(--ink);text-align:start;padding:12px;min-height:84px;display:grid;align-content:start;gap:2px;border:2px solid transparent;font-weight:400}
+.hist button[aria-current=true]{border-color:var(--acc)}
+.hist .d{font-size:13px;color:var(--mut)}
+.hist .w{font-weight:600;overflow-wrap:anywhere}
+.hist .t{font-family:Archivo,sans-serif;font-weight:800;font-size:18px;color:var(--acc2)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chip{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:999px;padding-inline-start:14px;font-weight:500}
+.chip button{background:transparent;color:var(--mut);min-width:44px;padding:0;border-radius:999px}
+.add{display:flex;gap:8px;max-width:520px}
+.add input{background:var(--bg);border:2px solid var(--line)}
+.add button{background:var(--ink);color:var(--bg);flex:none}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#121416;color:#fff;border-radius:12px;padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;box-shadow:0 8px 30px rgba(0,0,0,.3);z-index:9;max-width:calc(100vw - 32px)}
+.toast.on{display:flex}
+.toast button{background:var(--acc);color:#121416}
+.status{font-size:13px;color:var(--mut);padding:20px 0 32px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-inline-end:6px;vertical-align:1px}
+.dot.ok{background:#2fb36d}
+</style>
+</head>
+<body>
+
+<div class="band">
+  <div class="wrap">
+    <div>
+      <div class="top">
+        <svg viewBox="0 0 76 76" aria-hidden="true">
+          <rect x="1" y="1" width="74" height="74" rx="12" fill="#121416"/>
+          <g stroke="#3a4046" stroke-width="1"><path d="M19 4v68M38 4v68M57 4v68M4 19h68M4 38h68M4 57h68"/></g>
+          <path d="M10.5 10.5H65.5V29H10.5V47.5H65.5V65.5H10.5" fill="none" stroke="#ff5a1f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <g font-family="Archivo,sans-serif" font-weight="800" font-size="9" text-anchor="middle">
+            <circle cx="10.5" cy="10.5" r="7" fill="#fff"/><text x="10.5" y="13.6" fill="#121416">1</text>
+            <circle cx="65.5" cy="29" r="7" fill="#fff"/><text x="65.5" y="32.1" fill="#121416">2</text>
+            <circle cx="10.5" cy="47.5" r="7" fill="#fff"/><text x="10.5" y="50.6" fill="#121416">3</text>
+            <circle cx="10.5" cy="65.5" r="7" fill="#fff"/><text x="10.5" y="68.6" fill="#121416">4</text>
+          </g>
+        </svg>
+        <h1>Classifica Zip Futurea</h1>
+      </div>
+      <p class="sub">Il puzzle del giorno tra colleghi. Inserisci il tuo tempo: vince il più veloce, i punti si sommano nella classifica generale.</p>
+
+      <div class="daynav">
+        <button type="button" id="prev" aria-label="Giorno precedente">‹</button>
+        <input type="date" id="day" aria-label="Giorno">
+        <button type="button" id="next" aria-label="Giorno successivo">›</button>
+        <button type="button" id="today" class="today">Oggi</button>
+      </div>
+
+      <form id="form" autocomplete="off">
+        <label>Nome
+          <input id="name" list="names" required maxlength="40" placeholder="Il tuo nome">
+          <datalist id="names"></datalist>
+        </label>
+        <label>Tempo
+          <input id="time" required placeholder="0:42 oppure incolla il risultato condiviso">
+        </label>
+        <p class="hint">Accetta 1:05, 65 (secondi) o il testo copiato dal gioco, da cui prende tempo e numero del puzzle.</p>
+        <button class="save" id="save">Salva risultato</button>
+        <p class="msg" id="msg" role="status"></p>
+      </form>
+    </div>
+
+    <div class="panel">
+      <header>
+        <h2 id="dayTitle">Oggi</h2>
+        <span class="meta" id="dayMeta"></span>
+      </header>
+      <ol class="res" id="res"></ol>
+      <p class="missing" id="missing"></p>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <h2 id="leadTitle">Classifica della settimana</h2>
+      <div class="seg" role="group" aria-label="Periodo">
+        <button type="button" data-p="week" aria-pressed="true">Settimana</button>
+        <button type="button" data-p="month" aria-pressed="false">Mese</button>
+        <button type="button" data-p="all" aria-pressed="false">Sempre</button>
+      </div>
+    </div>
+    <ol class="lead" id="lead"></ol>
+    <p class="note">Punti per ogni giornata: 1° 10, 2° 8, 3° 6, 4° 5, 5° 4, 6° 3, 7° 2, dall'8° in poi 1. Stesso tempo, stessa posizione. A parità di punti contano le vittorie, poi il tempo medio.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><h2>Ultimi 14 giorni</h2></div>
+    <div class="hist" id="hist"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head"><h2>Partecipanti</h2></div>
+    <div class="chips" id="chips"></div>
+    <form class="add" id="addForm" style="background:none;padding:0;display:flex">
+      <input id="newName" maxlength="40" placeholder="Aggiungi un collega" aria-label="Nome del collega">
+      <button>Aggiungi</button>
+    </form>
+  </div>
+</section>
+
+<div class="wrap status" id="status"><span class="dot"></span>Connessione in corso…</div>
+
+<div class="toast" id="toast" role="status"><span id="toastTxt"></span><button type="button" id="undo">Annulla</button></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const shift = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+const fmt = s => `${Math.floor(s/60)}:${pad(s%60)}`;
+const key = n => n.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'x';
+const DAYS = ['dom','lun','mar','mer','gio','ven','sab'];
+const MONTHS = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const longDate = s => { const d = parse(s); return `${['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'][d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const PTS = [10,8,6,5,4,3,2];
+
+let players = {}, results = {};
+let day = iso(new Date()), period = 'week';
+let store = null, undoFn = null, toastTimer;
+
+const ls = {
+  get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch {} }
+};
+
+/* ---------- ranking ---------- */
+function rankDay(list){
+  const s = [...list].sort((a,b) => a.secs - b.secs || a.name.localeCompare(b.name));
+  let pos = 0;
+  return s.map((r,i) => { if (i === 0 || r.secs !== s[i-1].secs) pos = i+1; return {...r, pos, pts: PTS[pos-1] ?? 1}; });
+}
+const byDate = () => {
+  const m = {};
+  for (const r of Object.values(results)) (m[r.date] ||= []).push(r);
+  return m;
+};
+function range(){
+  const t = parse(iso(new Date()));
+  if (period === 'week'){ const d = new Date(t); d.setDate(d.getDate() - ((d.getDay()+6)%7)); return iso(d); }
+  if (period === 'month') return iso(new Date(t.getFullYear(), t.getMonth(), 1));
+  return '0000';
+}
+function allNames(){
+  const m = {};
+  for (const p of Object.values(players)) m[key(p.name)] = p.name;
+  for (const r of Object.values(results)) m[key(r.name)] ||= r.name;
+  return m;
+}
+
+/* ---------- render ---------- */
+function renderDay(){
+  $('#day').value = day;
+  const isToday = day === iso(new Date());
+  $('#dayTitle').textContent = isToday ? 'Oggi' : longDate(day);
+  $('#next').disabled = isToday;
+  const list = rankDay(Object.values(results).filter(r => r.date === day));
+  const n = list.find(r => r.n)?.n;
+  $('#dayMeta').textContent = [isToday ? longDate(day) : '', n ? `Zip #${n}` : '', list.length ? `${list.length} ${list.length === 1 ? 'risultato' : 'risultati'}` : ''].filter(Boolean).join(' · ');
+  const max = Math.max(...list.map(r => r.secs), 1), best = list[0]?.secs;
+  $('#res').innerHTML = list.length ? list.map(r => `
+    <li class="${r.pos === 1 ? 'first' : ''}">
+      <span class="bar" style="width:${(r.secs/max*100).toFixed(1)}%"></span>
+      <span class="pos">${r.pos}</span>
+      <span class="nm">${esc(r.name)}<span class="gap">${r.secs === best ? (list.length > 1 ? 'Primo posto' : 'Unico finora') : '+' + fmt(r.secs - best)} · ${r.pts} pt</span></span>
+      <span class="tm">${fmt(r.secs)}</span>
+      <span class="acts"><button type="button" data-edit="${esc(r.id)}" aria-label="Modifica ${esc(r.name)}">Modifica</button><button type="button" data-del="${esc(r.id)}" aria-label="Elimina ${esc(r.name)}">✕</button></span>
+    </li>`).join('') : `<p class="empty">Nessun risultato per questo giorno. Il primo tempo inserito apre la classifica.</p>`;
+  const done = new Set(list.map(r => key(r.name)));
+  const miss = Object.entries(allNames()).filter(([k]) => !done.has(k)).map(([,v]) => v).sort();
+  $('#missing').innerHTML = miss.length && list.length ? `Mancano ancora: <b>${miss.map(esc).join(', ')}</b>` : '';
+}
+
+function renderLead(){
+  const from = range(), dates = byDate(), agg = {};
+  for (const [d, list] of Object.entries(dates)){
+    if (d < from) continue;
+    for (const r of rankDay(list)){
+      const k = key(r.name), a = agg[k] ||= {name: r.name, pts: 0, wins: 0, played: 0, tot: 0, best: Infinity};
+      a.pts += r.pts; a.played++; a.tot += r.secs; a.best = Math.min(a.best, r.secs); if (r.pos === 1) a.wins++;
+    }
+  }
+  const rows = Object.values(agg).sort((a,b) => b.pts - a.pts || b.wins - a.wins || a.tot/a.played - b.tot/b.played);
+  const top = rows[0]?.pts || 1;
+  $('#leadTitle').textContent = {week: 'Classifica della settimana', month: `Classifica di ${MONTHS[new Date().getMonth()]}`, all: 'Classifica di sempre'}[period];
+  let pos = 0;
+  $('#lead').innerHTML = rows.length ? rows.map((a,i) => {
+    if (i === 0 || a.pts !== rows[i-1].pts || a.wins !== rows[i-1].wins) pos = i+1;
+    return `<li>
+      <span class="pos">${pos}</span>
+      <span class="nm">${esc(a.name)}<span class="st">${a.wins} ${a.wins === 1 ? 'vittoria' : 'vittorie'} · ${a.played} ${a.played === 1 ? 'partita' : 'partite'} · media ${fmt(Math.round(a.tot/a.played))} · record ${fmt(a.best)}</span></span>
+      <span class="pts"><i style="width:${Math.max(a.pts/top*70, 3).toFixed(1)}%"></i><b>${a.pts}</b></span>
+    </li>`;
+  }).join('') : `<p class="note" style="margin:0">Ancora nessuna partita in questo periodo.</p>`;
+}
+
+function renderHist(){
+  const dates = byDate(), t = iso(new Date()), out = [];
+  for (let i = 0; i < 14; i++){
+    const d = shift(t, -i), r = dates[d] ? rankDay(dates[d]) : [];
+    const winners = r.filter(x => x.pos === 1).map(x => x.name);
+    const dd = parse(d);
+    out.push(`<button type="button" data-day="${d}" aria-current="${d === day}">
+      <span class="d">${i === 0 ? 'Oggi' : DAYS[dd.getDay()] + ' ' + dd.getDate()}${r.length ? ' · ' + r.length + ' gioc.' : ''}</span>
+      <span class="w">${winners.length ? esc(winners.join(', ')) : '—'}</span>
+      <span class="t">${r.length ? fmt(r[0].secs) : ''}</span>
+    </button>`);
+  }
+  $('#hist').innerHTML = out.join('');
+}
+
+function renderPlayers(){
+  const names = allNames();
+  const sorted = Object.entries(names).sort((a,b) => a[1].localeCompare(b[1]));
+  $('#names').innerHTML = sorted.map(([,n]) => `<option value="${esc(n)}">`).join('');
+  $('#chips').innerHTML = sorted.length ? sorted.map(([k,n]) => `<span class="chip">${esc(n)}${players[k] ? `<button type="button" data-rm="${esc(k)}" aria-label="Rimuovi ${esc(n)}">✕</button>` : '<span style="width:14px"></span>'}</span>`).join('')
+    : `<p class="note" style="margin:0">Aggiungi i colleghi per vedere chi non ha ancora giocato oggi.</p>`;
+}
+
+function render(){ renderDay(); renderLead(); renderHist(); renderPlayers(); }
+
+/* ---------- storage ---------- */
+function localStore(){
+  let data = {players: {}, results: {}};
+  try { data = JSON.parse(ls.get('zip-classifica') || '') || data; } catch {}
+  players = data.players || {}; results = data.results || {};
+  const save = () => { ls.set('zip-classifica', JSON.stringify({players, results})); render(); };
+  return {
+    setResult: async r => { results[r.id] = r; save(); },
+    delResult: async id => { delete results[id]; save(); },
+    setPlayer: async p => { players[p.id] = p; save(); },
+    delPlayer: async id => { delete players[id]; save(); }
+  };
+}
+function dbStore(db){
+  const sub = (col, assign) => db.collection(col).onSnapshot(snap => {
+    clearTimeout(loadTimer);
+    const m = {};
+    for (const d of snap.docs){ const v = d.data(); if (v) m[v.id || d.id] = {...v, id: v.id || d.id}; }
+    assign(m); render(); setStatus(true);
+  }, err => { clearTimeout(loadTimer); setStatus(false, 'Errore nel leggere i dati condivisi.'); });
+  sub('players', m => players = m);
+  sub('results', m => results = m);
+  return {
+    setResult: r => db.doc('results/' + r.id).set(r),
+    delResult: id => db.doc('results/' + id).delete(),
+    setPlayer: p => db.doc('players/' + p.id).set(p),
+    delPlayer: id => db.doc('players/' + id).delete()
+  };
+}
+/* Vercel: /api/data, shared via Redis; refreshes every 20 s */
+function apiStore(first){
+  const apply = d => { players = d.players || {}; results = d.results || {}; render(); setStatus(true); };
+  const load = async () => {
+    try { const r = await fetch('/api/data', {cache: 'no-store'}); if (r.ok) apply(await r.json()); else setStatus(false, 'Errore nel leggere i dati condivisi.'); }
+    catch { setStatus(false, 'Connessione assente: riprovo tra poco.'); }
+  };
+  apply(first);
+  setInterval(() => { if (!document.hidden) load(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+  const op = async body => {
+    const r = await fetch('/api/data', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (!r.ok) throw new Error('save');
+    apply(await r.json());
+  };
+  return {
+    setResult: r => op({op: 'setResult', item: r}),
+    delResult: id => op({op: 'delResult', id}),
+    setPlayer: p => op({op: 'setPlayer', item: p}),
+    delPlayer: id => op({op: 'delPlayer', id})
+  };
+}
+let loadTimer;
+function setStatus(ok, txt){
+  $('#status').innerHTML = `<span class="dot${ok ? ' ok' : ''}"></span>` + esc(txt || (ok ? 'Dati condivisi: chi apre la pagina vede la stessa classifica.' : ''));
+}
+
+/* ---------- actions ---------- */
+function parseTime(txt){
+  const m = txt.match(/(\d{1,2}):(\d{2})(?!\d)/);
+  if (m) return +m[1]*60 + +m[2];
+  const s = txt.match(/^\s*(\d{1,4})\s*s?\s*$/);
+  return s ? +s[1] : null;
+}
+const say = (t, err) => { const el = $('#msg'); el.textContent = t; el.style.color = err ? '#8a1c00' : '#121416'; };
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!store) return say('Un attimo, sto ancora caricando i dati.', true);
+  const name = $('#name').value.trim().replace(/\s+/g, ' ');
+  const raw = $('#time').value;
+  const secs = parseTime(raw);
+  if (!name) return say('Scrivi il tuo nome.', true);
+  if (secs == null || secs <= 0) return say('Tempo non riconosciuto: usa per esempio 0:42.', true);
+  const k = key(name), names = allNames(), canon = names[k] || name;
+  const n = raw.match(/#\s?(\d{1,5})/)?.[1];
+  const id = `${day}_${k}`;
+  const prev = results[id];
+  const r = {id, date: day, name: canon, secs, ts: Date.now()};
+  if (n) r.n = +n; else if (prev?.n) r.n = prev.n;
+  $('#save').disabled = true;
+  try {
+    if (!players[k]) await store.setPlayer({id: k, name: canon});
+    await store.setResult(r);
+    ls.set('zip-me', canon);
+    $('#time').value = '';
+    say(prev ? `Tempo di ${canon} aggiornato: ${fmt(secs)}.` : `Salvato: ${canon} in ${fmt(secs)}.`);
+  } catch { say('Salvataggio non riuscito. Riprova.', true); }
+  $('#save').disabled = false;
+});
+
+function toast(txt, fn){
+  $('#toastTxt').textContent = txt; undoFn = fn;
+  $('#toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 6000);
+}
+$('#undo').addEventListener('click', async () => { $('#toast').classList.remove('on'); if (undoFn) { const f = undoFn; undoFn = null; try { await f(); } catch {} } });
+
+$('#res').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+  if (ed){ const r = results[ed.dataset.edit]; $('#name').value = r.name; $('#time').value = fmt(r.secs); $('#time').focus(); say(`Modifica il tempo di ${r.name} e salva.`); }
+  if (del && store){ const r = results[del.dataset.del]; try { await store.delResult(r.id); toast(`Eliminato il tempo di ${r.name}.`, () => store.setResult(r)); } catch {} }
+});
+$('#chips').addEventListener('click', async e => {
+  const b = e.target.closest('[data-rm]'); if (!b || !store) return;
+  const p = players[b.dataset.rm];
+  try { await store.delPlayer(p.id); toast(`${p.name} rimosso dai partecipanti.`, () => store.setPlayer(p)); } catch {}
+});
+$('#addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#newName').value.trim().replace(/\s+/g, ' ');
+  if (!name || !store) return;
+  const k = key(name);
+  if (!players[k]) try { await store.setPlayer({id: k, name: allNames()[k] || name}); } catch {}
+  $('#newName').value = '';
+});
+$('#hist').addEventListener('click', e => { const b = e.target.closest('[data-day]'); if (b){ day = b.dataset.day; render(); window.scrollTo({top: 0, behavior: 'smooth'}); } });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  period = b.dataset.p;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderLead();
+}));
+$('#prev').addEventListener('click', () => { day = shift(day, -1); render(); });
+$('#next').addEventListener('click', () => { if (day < iso(new Date())) { day = shift(day, 1); render(); } });
+$('#today').addEventListener('click', () => { day = iso(new Date()); render(); });
+$('#day').max = iso(new Date());
+$('#day').addEventListener('change', e => { if (e.target.value) { day = e.target.value > iso(new Date()) ? iso(new Date()) : e.target.value; render(); } });
+
+$('#name').value = ls.get('zip-me') || '';
+render();
+
+/* ---------- start ---------- */
+(async () => {
+  const goLocal = () => { store = localStore(); render(); setStatus(false, 'Modalità locale: i dati restano solo in questo browser.'); };
+  if (!window.claude?.use) {
+    if (location.protocol.startsWith('http')) try {
+      const r = await fetch('/api/data', {cache: 'no-store'});
+      if (r.ok && (r.headers.get('content-type') || '').includes('json')) { store = apiStore(await r.json()); return; }
+    } catch {}
+    return goLocal();
+  }
+  loadTimer = setTimeout(() => setStatus(false, 'I dati condivisi tardano ad arrivare…'), 10000);
+  let db = null;
+  try { db = await Promise.race([window.claude.use('db'), new Promise(r => setTimeout(() => r(null), 15000))]); } catch {}
+  if (!db) { clearTimeout(loadTimer); return goLocal(); }
+  store = dbStore(db);
+})();
+}
+</script>
+</body>
+</html>

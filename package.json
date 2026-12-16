@@ -1,0 +1,9 @@
+{
+  "name": "classifica-zip-futurea",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Classifica giornaliera di Zip tra i colleghi di Futurea",
+  "engines": {
+    "node": ">=18"
+  }
+}
