@@ -38,4 +38,3 @@ I dati sono salvati in due hash Redis: `zipfuturea:players` e `zipfuturea:result
 
 - Chiunque abbia il link può inserire o cancellare tempi. Per limitarlo ai colleghi puoi attivare la protezione del deploy in *Settings → Deployment Protection* (password o accesso solo con account Vercel del team, a seconda del piano).
 - I dati inseriti nell'artifact su claude.ai e quelli su Vercel sono separati: non si sincronizzano tra loro.
-# classifica-zip-futurea
